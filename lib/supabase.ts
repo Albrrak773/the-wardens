@@ -1,6 +1,4 @@
-import { createClient } from "@supabase/supabase-js"
+// Supabase helper removed. The project no longer uses Supabase.
+// If you need a database client, add an alternative implementation here.
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export {} as const

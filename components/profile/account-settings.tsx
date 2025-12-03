@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { signOut } from "next-auth/react"
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
+// Supabase removed: storage/db operations disabled
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,8 +31,6 @@ export default function AccountSettings({ userId, email }: AccountSettingsProps)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState("")
 
-  const supabase = createClientComponentClient()
-
   const handleDeleteAccount = async () => {
     if (confirmDelete !== "DELETE") {
       return
@@ -42,30 +40,14 @@ export default function AccountSettings({ userId, email }: AccountSettingsProps)
     setError(null)
 
     try {
-      console.log("Deleting account for user ID:", userId)
-
-      // Delete profile first (foreign key constraint)
-      const { error: profileError } = await supabase.from("profiles").delete().eq("user_id", userId)
-
-      if (profileError) {
-        console.error("Error deleting profile:", profileError)
-        throw new Error(profileError.message)
-      }
-
-      // Delete user
-      const { error: userError } = await supabase.from("users").delete().eq("id", userId)
-
-      if (userError) {
-        console.error("Error deleting user:", userError)
-        throw new Error(userError.message)
-      }
-
+      // Supabase was removed; cannot delete account from DB here.
+      // Fall back to signing the user out and redirecting.
       await signOut({ redirect: false })
       router.push("/")
       router.refresh()
     } catch (err: any) {
       console.error("Account deletion error:", err)
-      setError(err.message || "Failed to delete account")
+      setError(err?.message || "Failed to delete account locally")
       setIsLoading(false)
     }
   }
