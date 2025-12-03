@@ -1,39 +1,14 @@
 import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 
-// Verify reCAPTCHA token
-async function verifyRecaptcha(token: string) {
-  try {
-    const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: `secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`,
-    })
-
-    const data = await response.json()
-    return data.success
-  } catch (error) {
-    console.error("reCAPTCHA verification error:", error)
-    return false
-  }
-}
-
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { name, email, inquiryType, subject, message, captchaToken } = body
+    const { name, email, inquiryType, subject, message } = body
 
     // Validate required fields
-    if (!name || !email || !message || !captchaToken) {
+    if (!name || !email || !message) {
       return NextResponse.json({ success: false, message: "Missing required fields" }, { status: 400 })
-    }
-
-    // Verify reCAPTCHA
-    const isRecaptchaValid = await verifyRecaptcha(captchaToken)
-    if (!isRecaptchaValid) {
-      return NextResponse.json({ success: false, message: "reCAPTCHA verification failed" }, { status: 400 })
     }
 
     // Create email transporter
